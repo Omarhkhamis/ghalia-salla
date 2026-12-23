@@ -119,9 +119,9 @@ function HeaderIntro({ isHomePage }: { isHomePage: boolean }) {
  * Rebuilt storefront header — swapped in via `<TwilightProvider layout={ThemeLayout}>`.
  *
  * Two layouts, chosen by the `header_layout` theme setting:
- *  - **lite** (default): centered logo, a menu button that opens the slide-in
+ *  - **lite**: centered logo, a menu button that opens the slide-in
  *    drawer, action icons, then a store-name / description / social row.
- *  - **default**: a `lg+` top bar ({@link HeaderTopnav}) with the footer menu +
+ *  - **default** (also when unset): a `lg+` top bar ({@link HeaderTopnav}) with the footer menu +
  *    language / branch / currency switchers, then a row of logo · horizontal
  *    mega-menu (`HeaderMainMenu`) · action icons. Below `lg` it collapses to the
  *    same mobile bar as lite (burger + drawer + icons).
@@ -145,7 +145,8 @@ interface HeaderProps {
 export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = {}) {
   const { store, theme } = useTwilight();
   const { t } = useTranslation();
-  const isDefaultLayout = theme?.settings?.header_layout === 'default';
+  // A store that never saved the setting gets `default`, as twilight.json declares.
+  const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
   const stickyEnabled = theme?.settings?.header_is_sticky !== false;
   const navHasContent = useNavHasContent();
   const [navOpenState, setNavOpenState] = useState(false);

@@ -381,3 +381,25 @@ h2,
 .cart-page h1 {
   font-family: var(--gh-head);
 }
+
+.breadcrumbs {
+  margin-bottom: 0;
+  background: transparent;
+  padding-block: 12px;
+}
+
+.mobile-page-title {
+  background: var(--gh-page);
+  border-bottom: 1px solid var(--gh-line);
+}
+
+/* The quick view sheet covers the phone's bottom tab bar (z 220). */
+.bottom-sheet-root:has(.gh-qv) {
+  z-index: 230;
+}
+
+/* The top bar shows only when it has links or a language / branch / currency
+   switcher; the store's phone and email are in the footer. */
+.site-header__topnav.is-bare:not(:has(salla-bullet-delivery-tag:not(:empty))) {
+  display: none;
+}

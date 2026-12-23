@@ -34,10 +34,10 @@ describe('HeaderTopnav important links', () => {
     expect(menu(container)?.getAttribute('data-source')).toBe('footer');
   });
 
-  it("shows the footer menu when the setting is missing, as twilight.json's default", () => {
+  it("leaves the footer menu out when the setting is missing, as twilight.json's default", () => {
     const { container } = render(<HeaderTopnav />);
 
-    expect(menu(container)).toBeTruthy();
+    expect(menu(container)).toBeNull();
   });
 
   it('leaves the footer menu out when the merchant turns important_links off', () => {

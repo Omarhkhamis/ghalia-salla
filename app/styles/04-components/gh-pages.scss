@@ -912,3 +912,125 @@
     }
   }
 }
+
+/* ---- Salla widgets on the cream page (white by default) ------------------ */
+.app-inner,
+.gh-qv {
+  salla-product-options.s-product-options-wrapper {
+    padding: 0;
+    background: transparent;
+  }
+
+  .s-quantity-input-container {
+    background: var(--gh-paper);
+    border-color: var(--gh-line-2);
+  }
+
+  .s-quantity-input-increase-button,
+  .s-quantity-input-decrease-button {
+    background: transparent;
+    color: var(--gh-ink);
+    fill: var(--gh-ink);
+  }
+}
+
+@media (min-width: 641px) {
+  .gh-pp .sticky-product-bar {
+    padding-inline: 0;
+    background: transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  .gh-pp .sticky-product-bar {
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .is-sticky-product-bar .gh-pp .sticky-product-bar {
+    background: var(--gh-paper);
+  }
+}
+
+/* Options (weights): name over a row of buttons. */
+.gh-pp,
+.gh-qv {
+  .s-product-options-option {
+    display: block;
+  }
+
+  .s-product-options-option-label {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: auto;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  .s-product-options-option-content {
+    width: 100%;
+  }
+
+  .s-product-options-grid-mode {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    > label {
+      display: block;
+      min-height: 0;
+      padding: 0;
+      border: 0 !important;
+      background: transparent !important;
+      cursor: pointer;
+    }
+  }
+
+  .s-product-options-grid-mode-span {
+    display: grid;
+    place-items: center;
+    min-width: 88px;
+    min-height: 44px;
+    padding: 6px 16px;
+    border: 1px solid var(--gh-line-2);
+    border-radius: 6px;
+    background: var(--gh-paper);
+    color: var(--gh-ink);
+    font-size: 15px;
+    font-weight: 500;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  input:checked + .s-product-options-grid-mode-span {
+    background: var(--gh-brand);
+    border-color: var(--gh-brand);
+    color: var(--gh-on-brand);
+  }
+
+  input:focus-visible + .s-product-options-grid-mode-span {
+    outline: 2px solid var(--gh-oud);
+    outline-offset: 2px;
+  }
+
+  input:disabled + .s-product-options-grid-mode-span {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+}
+
+.gh-qv {
+  .sticky-product-bar__btn .s-button-element,
+  .sticky-product-bar__btn .s-button-btn {
+    border-radius: 8px !important;
+  }
+}
+
+/* List toolbar and phone title bar. */
+.gh-cat .s-catalog-toolbar,
+.gh-cat .s-catalog-toolbar-sticky,
+.gh-cat .s-catalog-toolbar select {
+  background: var(--gh-page);
+}

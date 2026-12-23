@@ -77,8 +77,8 @@ function TopnavContacts({ phone, email }: { phone?: string; email?: string }) {
 export function HeaderTopnav() {
   const { t, languageName } = useTranslation();
   const { store, currency, theme } = useTwilight();
-  // Declared in `twilight.json` with a default of on, so only an explicit `false` hides it.
-  const showImportantLinks = theme?.settings?.important_links !== false;
+  // Off unless the merchant turns it on, as twilight.json declares: the pages are in the footer.
+  const showImportantLinks = theme?.settings?.important_links === true;
 
   const currencyLabel = currency?.name || currency?.symbol || currency?.code || 'SAR';
   const scopeLabel = store?.scope?.name || t('blocks.header.branches', 'Branches');
@@ -105,7 +105,7 @@ export function HeaderTopnav() {
   ];
 
   return (
-    <div className="site-header__topnav">
+    <div className={`site-header__topnav${showImportantLinks || actions.some((a) => a.show) ? '' : ' is-bare'}`}>
       <div className="container site-header__topnav-inner">
         {showImportantLinks && (
           <SallaMenu
