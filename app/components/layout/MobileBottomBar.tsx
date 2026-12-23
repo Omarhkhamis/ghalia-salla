@@ -366,7 +366,7 @@ export function MobileBottomBar({
     home: t('common.titles.home', 'Home'),
     search: t('blocks.header.search', 'Search'),
     // opens the main menu drawer, so it's labelled "menu", not "categories"
-    categories: t('blocks.header.main_menu', 'Menu'),
+    categories: t('gh.tab.categories', 'Categories'),
     cart: t('blocks.header.cart', 'Cart'),
     // The sheet opens with the customer's own links (orders, wishlist, …).
     account: t('common.titles.my_account', 'My Account'),

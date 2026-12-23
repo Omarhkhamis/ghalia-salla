@@ -48,6 +48,11 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   ),
 }));
 
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useWishlist', () => ({
+  useWishlist: () => ({ ids: [], count: 2 }),
+}));
+const user = vi.hoisted(() => ({ isLoggedIn: false }));
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({ useUser: () => user }));
 vi.mock('../../../app/components/layout/HeaderMainMenu', () => ({
   HeaderMainMenu: () => <div data-testid="header-main-menu" />,
 }));
@@ -104,7 +109,8 @@ describe('Header', () => {
     expect(container.querySelector('.site-header__brand img')).toBeTruthy();
     expect(container.querySelector('salla-user-menu')).toBeTruthy();
     expect(container.querySelector('salla-cart-summary')).toBeTruthy();
-    expect(container.querySelector('salla-search')).toBeTruthy();
+    // The search modal is mounted by ThemeLayout (the mobile app hides the header).
+    expect(container.querySelector('salla-search')).toBeNull();
     // One search trigger, in the actions group opposite the menu button.
     expect(getAllByLabelText('Search')).toHaveLength(1);
     expect(container.querySelector('[data-hook-slot="header:start"]')).toBeTruthy();

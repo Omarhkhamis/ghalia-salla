@@ -3,11 +3,27 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { PageSingle, type PageWithType } from '../../../app/components/page/PageSingle';
 
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({
+    data: [
+      { id: 1, title: 'About us', url: '/about' },
+      { id: 2, title: 'Returns', url: '/returns' },
+    ],
+  }),
+}));
+vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
+  useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k, locale: 'en' }),
+}));
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useComments', () => ({
   useComments: () => ({ commentsKey: 0, refresh: vi.fn() }),
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
+  Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
   Breadcrumb: ({ page }: { page: { title: string } }) => (
     <nav className="breadcrumb">{page.title}</nav>
   ),
@@ -24,6 +40,10 @@ vi.mock('@salla.sa/twilight-components-react/comments', () => ({
     React.useEffect(() => void commentMounts.push(mountedFor), [mountedFor]);
     return <div className="salla-comments" data-item-id={itemId} />;
   },
+}));
+
+vi.mock('@salla.sa/twilight-theme-engine/hooks/HookSlot', () => ({
+  HookSlot: ({ name }: { name: string }) => <i data-hook={name} />,
 }));
 
 vi.mock('../../../app/components/common/BlockHookSlot', () => ({
@@ -119,5 +139,25 @@ describe('PageSingle', () => {
 
       expect(commentMounts).toEqual([1, 2]);
     });
+  });
+});
+
+describe('PageSingle hook slots', () => {
+  const hooks = (container: HTMLElement) =>
+    [...container.querySelectorAll('[data-hook]')].map((el) => el.getAttribute('data-hook'));
+
+  it('renders the page and content slots around a regular page, in order', () => {
+    const { container } = render(<PageSingle page={makePage()} />);
+    expect(hooks(container)).toEqual([
+      'page:single.start',
+      'page:single.content.start',
+      'page:single.content.end',
+      'page:single.end',
+    ]);
+  });
+
+  it('keeps the page slots around a customised (app-built) page', () => {
+    const { container } = render(<PageSingle page={makePage({ type: 'customised' })} />);
+    expect(hooks(container)).toEqual(['page:single.start', 'page:single.end']);
   });
 });

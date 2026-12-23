@@ -1,0 +1,470 @@
+/* =========================================================================
+   Ghalia shared pieces: page width, section spacing, headings, links, buttons,
+   branch and seal, the horizontal rail, "view all" card, skeletons, sheets.
+   Components: app/components/ghalia/*, app/components/home/ghalia/*.
+   ========================================================================= */
+
+.s-block--gh {
+  margin-top: 0 !important;
+}
+
+.gh-wrap {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.gh-sec {
+  padding-block: 30px;
+
+  @media (min-width: 768px) {
+    padding-block: 48px;
+  }
+}
+
+.gh-h2 {
+  font-family: var(--gh-head);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  line-height: 1.2;
+  margin: 0;
+  color: var(--gh-ink);
+}
+
+.gh-sub {
+  margin: 4px 0 0;
+  color: var(--gh-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.gh-eyebrow {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gh-sand);
+
+  &::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  &--oud {
+    color: var(--gh-oud);
+  }
+}
+
+.gh-lnk {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--gh-ink);
+  white-space: nowrap;
+
+  &::after {
+    content: ' ←';
+  }
+
+  [dir='ltr'] &::after {
+    content: ' →';
+  }
+
+  &:hover {
+    color: var(--gh-brand);
+  }
+
+  &--line {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+  }
+}
+
+.gh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding-inline: 32px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background-color 0.25s;
+
+  &--dark {
+    background: var(--gh-brand);
+    color: var(--gh-on-brand);
+
+    &:hover {
+      background: var(--gh-brand-2);
+    }
+  }
+
+  &--light {
+    background: var(--gh-paper);
+    color: var(--gh-ink);
+
+    &:hover {
+      background: var(--gh-sand);
+    }
+  }
+
+  &--block {
+    width: 100%;
+  }
+}
+
+/* ---- Branch, seal ------------------------------------------------------- */
+.gh-branch {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+.gh-seal {
+  position: absolute;
+  width: 116px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--gh-brand);
+  color: var(--gh-sand);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 30px -16px rgb(43 49 36 / 0.7);
+
+  svg {
+    position: absolute;
+    inset: 0;
+    direction: ltr;
+  }
+
+  text {
+    font-family: var(--gh-head);
+    font-size: 19px;
+    fill: currentColor;
+  }
+
+  b {
+    font-family: var(--gh-head);
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1;
+  }
+}
+
+/* ---- Section head ---------------------------------------------------- */
+.gh-shead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  &__txt {
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__end {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+
+  @media (max-width: 767px) {
+    align-items: center;
+
+    .gh-rnav {
+      display: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .gh-sub {
+      font-size: 12.5px;
+    }
+  }
+}
+
+/* On the green panel. */
+.gh-rnav--dark .gh-arr {
+  border-color: rgb(248 243 236 / 0.4);
+  color: var(--gh-paper);
+
+  &:hover:not(:disabled) {
+    background: var(--gh-paper);
+    border-color: var(--gh-paper);
+    color: var(--gh-ink);
+  }
+}
+
+/* ---- Rail ------------------------------------------------------------ */
+.gh-rnav {
+  display: flex;
+  gap: 6px;
+}
+
+.gh-arr {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gh-line);
+  background: transparent;
+  color: var(--gh-brand);
+  display: grid;
+  place-items: center;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s,
+    border-color 0.2s;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--gh-brand);
+    border-color: var(--gh-brand);
+    color: var(--gh-on-brand);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  [dir='ltr'] & svg {
+    transform: scaleX(-1);
+  }
+
+  @media (max-width: 380px) {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.gh-rail {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  scroll-padding-inline: 16px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    cursor: grab;
+  }
+
+  &.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+
+    * {
+      pointer-events: none;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    &.is-fade-end {
+      mask-image: linear-gradient(to left, transparent 0, #000 36px);
+    }
+
+    [dir='ltr'] &.is-fade-end {
+      mask-image: linear-gradient(to right, transparent 0, #000 36px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+}
+
+.gh-prog {
+  position: relative;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gh-soft-2);
+  margin: 10px auto 0;
+  width: min(140px, 40%);
+  overflow: hidden;
+
+  i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 3px;
+    background: var(--gh-brand);
+    transition: inset-inline-start 0.12s linear;
+  }
+}
+
+.gh-more-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px dashed var(--gh-line);
+  border-radius: var(--gh-r2);
+  background: var(--gh-cream);
+  color: var(--gh-brand);
+  min-height: 220px;
+
+  b {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  &__ic {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--gh-brand);
+    color: var(--gh-on-brand);
+    display: grid;
+    place-items: center;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    [dir='ltr'] & svg {
+      transform: scaleX(-1);
+    }
+  }
+}
+
+/* ---- Skeleton ---------------------------------------------------------- */
+.gh-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  span {
+    display: block;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--gh-soft) 0%, var(--gh-soft-2) 50%, var(--gh-soft) 100%);
+    background-size: 200% 100%;
+    animation: gh-shimmer 1.4s linear infinite;
+  }
+
+  &__ph {
+    aspect-ratio: 1;
+    border-radius: var(--gh-r2) !important;
+  }
+
+  &__ln {
+    height: 12px;
+
+    &--short {
+      width: 50%;
+    }
+  }
+
+  &__btn {
+    height: 40px;
+    border-radius: 12px !important;
+    margin-top: 4px;
+  }
+}
+
+@keyframes gh-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.gh-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 30px 0;
+  color: var(--gh-muted);
+}
+
+/* ---- Sheets (bottom sheet on phones, centred dialog from md) ------------ */
+.bottom-sheet.gh-sheet {
+  background: var(--gh-paper);
+  border-radius: var(--gh-r3) var(--gh-r3) 0 0;
+  max-height: 92vh;
+
+  .bottom-sheet__title {
+    font-family: var(--gh-head);
+    font-size: 18px;
+    color: var(--gh-ink);
+  }
+
+  .bottom-sheet__body {
+    overflow: auto;
+    padding: 4px 16px 16px;
+  }
+
+  @media (min-width: 768px) {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: min(560px, 94vw);
+    border-radius: var(--gh-r3);
+    padding-bottom: 0;
+    opacity: 0;
+    transform: translate(-50%, -46%);
+    transition:
+      opacity 0.22s ease,
+      transform 0.22s ease;
+
+    .bottom-sheet-root.is-open & {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+
+    .bottom-sheet__handle {
+      display: none;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .bottom-sheet.gh-sheet--wide {
+    width: min(980px, 94vw);
+    max-height: 88vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gh-skel span {
+    animation: none;
+  }
+}

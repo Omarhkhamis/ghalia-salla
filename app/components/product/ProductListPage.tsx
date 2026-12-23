@@ -27,6 +27,7 @@ import type { ProductListFilters } from '@salla.sa/twilight-theme-engine/api/pro
 import { BlockHookSlot, BottomSheet } from '../common';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useProductCardLayout } from '../../hooks/useProductCardLayout';
+import { GhSubcategories } from './GhSubcategories';
 import { useScrollDirection } from '../../hooks/useScrollDirection';
 import { dispatchProductsFetched } from '../../lib/productsFetched';
 import {
@@ -237,9 +238,9 @@ function CatalogToolbar({
             type="button"
             onClick={onOpenMobileFilters}
             className="s-catalog-toolbar__filters-trigger md:hidden"
-            aria-label={t('pages.categories.filters', 'Filters')}
           >
             <FilterHorizontalIcon aria-hidden="true" />
+            {t('gh.cat.filter_sort', 'Filter & sort')}
           </button>
         </div>
       )}
@@ -530,7 +531,7 @@ export function ProductListPage({
   return (
     <div
       key={listKey}
-      className="container px-2.5 mb-10"
+      className="container px-2.5 mb-10 gh-cat"
       data-source={isReorder ? 'reorder' : undefined}
     >
       {theme?.settings?.product_index_show_breadcrumbs !== false && <Breadcrumb page={page} />}
@@ -547,9 +548,13 @@ export function ProductListPage({
         scope={blockScope}
       />
 
-      <h1 className="font-bold text-xl mb-4" id="page-main-title">
+      <h1 className="gh-cat__title" id="page-main-title">
         {isBrand ? t('common.titles.products') : page.title}
       </h1>
+
+      {source.type === 'categories' && source.value && (
+        <GhSubcategories categoryId={String(source.value)} />
+      )}
 
       {/* Toolbar — one bar: filter show/hide at the start, options at the end */}
       <MobileStickyToolbar>

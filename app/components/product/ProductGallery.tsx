@@ -9,8 +9,6 @@ import { isNativeApp } from '@salla.sa/twilight-theme-engine/native-app';
 import type { Product, ProductImage } from '@salla.sa/twilight-theme-engine/types';
 import { ArrowRightIcon } from '../icons';
 import { useHydrated } from '../../hooks/useHydrated';
-import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { ProductMetadata } from './ProductMetadata';
 
 export interface ProductGalleryProps {
   product: Product;
@@ -81,7 +79,6 @@ export function ProductGallery({ product }: ProductGalleryProps) {
   const sliderRef = useRef<ComponentRef<typeof SallaSlider>>(null);
   const objectFit = sliderObjectFit(theme.settings.slider_background_size);
   const hydrated = useHydrated();
-  const isMobile = useMobileViewport();
   // `onAfterInit` fires once Swiper actually finishes laying the slider out —
   // later than `hydrated` (which only means React has mounted; the slider web
   // component upgrades and initializes on its own, separate timeline).
@@ -258,28 +255,17 @@ export function ProductGallery({ product }: ProductGalleryProps) {
         </div>
       )}
 
-      {/* Product metadata / specs — on `md`+ it renders here, below the slider.
-          On mobile it moves to the end of the description in `ProductDetails`.
-          Both copies render until hydration completes (matches the pre-hydration
-          CSS-hidden state exactly, so no SSR/first-paint mismatch) — once
-          `hydrated`, only the copy the current viewport actually shows stays
-          mounted, so a `has_metadata` product doesn't run two full
-          `<SallaMetadata>` instances (each its own async spec fetch, its own
-          MutationObserver, its own click listener) for the rest of the page's
-          life on every load. */}
-      {product.has_metadata && (!hydrated || !isMobile) && (
-        <ProductMetadata className="mt-8 hidden md:block" />
-      )}
     </div>
   );
 }
 
-function galleryClassName(product: Product, first: ProductImage | undefined): string {
+function galleryClassName(_product: Product, first: ProductImage | undefined): string {
   return [
     'product-gallery',
     first?.three_d_image_url && 'product-gallery--model',
-    'sidebar relative md:top-24 w-full md:!w-2/4 rtl:ml-8 ltr:mr-8 pb-8 md:pb-16 overflow-hidden shrink-0',
-    !product.has_metadata && 'md:sticky',
+    // Ghalia: specs live in the page's accordion, so the gallery is always
+    // sticky beside the details (the page grid sizes the column).
+    'gh-pp-gal sidebar relative w-full overflow-hidden md:sticky md:top-24',
   ]
     .filter(Boolean)
     .join(' ');

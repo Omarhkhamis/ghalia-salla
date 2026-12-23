@@ -13,6 +13,8 @@ import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { ImageModal } from '@salla.sa/twilight-theme-engine/modal';
 import { MadeWithSalla } from '@salla.sa/twilight-theme-engine/layout';
 import { menu } from '@salla.sa/twilight-theme-engine/api/menu';
+import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
+import type { Category } from '@salla.sa/twilight-theme-engine/types';
 
 /** Salla's value-added-tax badge icon (70×70, CDN-resized) — a platform
  *  asset shared by every store, not specific to any one theme. */
@@ -179,6 +181,59 @@ function FooterLinksMenu({
   );
 }
 
+const childrenOf = (c: Category) =>
+  (c.sub_categories ?? c.items ?? []).filter((x) => x?.name && x.url);
+
+/**
+ * Ghalia "shop" column, from the store's own category tree: a category with
+ * sub-categories becomes a small heading over them ("Saudi coffee": Hareri,
+ * Khawlani); the ones without go under "Other types"; then "All products".
+ * Theme setting `gh_footer_shop` (on by default).
+ */
+function FooterShop({ inSheet, dark }: { inSheet: boolean; dark: boolean }) {
+  const { theme } = useTwilight();
+  const { t } = useTranslation();
+  const enabled =
+    !inSheet && (theme?.settings as Record<string, unknown> | undefined)?.gh_footer_shop !== false;
+  const { data } = useQuery({ ...categoryApi.queries.list(), enabled });
+  const tree = (data ?? []).filter((c) => c?.name && c.url);
+  if (!enabled || !tree.length) return null;
+  const groups = tree.filter((c) => childrenOf(c).length);
+  const rest = tree.filter((c) => !childrenOf(c).length);
+  const heading = `mb-3 text-lg font-bold ${dark ? 'text-white' : 'text-gray-900'}`;
+  return (
+    <div className="gh-foot-shop">
+      {groups.map((g) => (
+        <div key={g.id}>
+          <h3 className={heading}>
+            <Link to={g.url}>{g.name}</Link>
+          </h3>
+          {childrenOf(g).map((c) => (
+            <Link key={c.id} to={c.url} className="gh-foot-shop__l">
+              {c.name}
+            </Link>
+          ))}
+        </div>
+      ))}
+      {rest.length > 0 && (
+        <div>
+          <h3 className={heading}>
+            {groups.length ? t('gh.footer.other', 'Other types') : t('gh.footer.shop', 'Shop')}
+          </h3>
+          {rest.map((c) => (
+            <Link key={c.id} to={c.url} className="gh-foot-shop__l">
+              {c.name}
+            </Link>
+          ))}
+        </div>
+      )}
+      <Link to="/products" className="gh-foot-shop__all">
+        {t('gh.cats.all', 'All products')}
+      </Link>
+    </div>
+  );
+}
+
 /** App-store / Google-Play buttons. Nothing shows -- not even the wrapping
  *  div -- when the store has neither link set. */
 function FooterApps({ className }: { className: string }) {
@@ -315,10 +370,12 @@ function FooterColumnsBody({ inSheet, isDark }: { inSheet: boolean; isDark: bool
         <FooterTrust dark={isDark} centered={false} />
       </div>
 
+      <FooterShop inSheet={inSheet} dark={isDark} />
+
       <FooterLinksMenu
         inSheet={inSheet}
         className="store-footer__menu store-footer__menu--stacked"
-        heading={t('blocks.footer.important_links', 'Important links')}
+        heading={t('gh.footer.info', 'Information')}
         dark={isDark}
       />
 
@@ -366,7 +423,11 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
   const isCentered = theme.settings?.footer_layout === 'centered';
-  const isDark = !!theme.settings?.footer_is_dark;
+  const isDark = theme.settings?.footer_is_dark !== false;
+
+  // A dark logo disappears on the oud footer: draw it light (needs a transparent logo file).
+  const lightLogo =
+    (theme.settings as Record<string, unknown> | undefined)?.gh_footer_logo_light !== false;
 
   const Root = inSheet ? 'div' : 'footer';
 
@@ -374,7 +435,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
     <Root
       className={`store-footer store-footer--${isCentered ? 'centered' : 'columns'}${
         inSheet ? ' store-footer--sheet' : ''
-      } relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-[#F4F7F2] text-gray-600'}`}
+      } relative overflow-hidden mt-8 sm:mt-16 ${isDark ? 'gh-foot--dark' : 'gh-foot--light'}${isDark && lightLogo ? ' gh-foot--logo-light' : ''}`}
       suppressHydrationWarning
     >
       {!inSheet && <HookSlot name="footer:start" />}
@@ -382,7 +443,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
       <div
         aria-label="footer"
         className={`store-footer__inner border-b py-8 lg:py-16 ${
-          isDark ? 'bg-[#1D1F1F] border-dashed border-white/10' : 'bg-transparent border-gray-200'
+          isDark ? 'border-white/15' : 'border-[var(--gh-line)]'
         }`}
       >
         {isCentered ? (
@@ -393,7 +454,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
       </div>
 
       <div className="store-footer__bottom container md:flex items-center justify-between gap-4 py-4 lg:py-7 text-center">
-        <span className={`text-sm copyright-text ${isDark ? 'text-gray-400' : 'text-gray-700'}`}>
+        <span className={`text-sm copyright-text ${isDark ? 'text-white/75' : 'text-gray-700'}`}>
           <HookSlot
             name="copyright"
             context={{ storeName: store.name }}

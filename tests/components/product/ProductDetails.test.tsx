@@ -266,9 +266,10 @@ describe('ProductDetails price', () => {
       <ProductDetails product={makeProduct({ price: 118.66, currency: 'SAR' })} />
     );
 
-    const price = () =>
-      [...container.querySelectorAll('p')].find((p) => p.textContent?.includes('118.66'));
+    // Ghalia price block (`.gh-pp-price`).
+    const price = () => container.querySelector<HTMLElement>('.gh-pp-price');
     await waitFor(() => expect(price()?.textContent).toContain('EUR'));
+    expect(price()?.textContent).toContain('118.66');
     expect(price()?.querySelector('.sicon-sar')).toBeNull();
   });
 });

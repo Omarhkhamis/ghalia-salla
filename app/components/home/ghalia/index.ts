@@ -1,0 +1,10 @@
+export { GhHero } from './GhHero';
+export { GhCategories } from './GhCategories';
+export { GhBestSellers } from './GhBestSellers';
+export { GhFeature } from './GhFeature';
+export { GhStory } from './GhStory';
+export { GhPromo } from './GhPromo';
+export { GhProductsRail } from './GhProductsRail';
+export { GhGuide } from './GhGuide';
+export { GhFaq } from './GhFaq';
+export { GhStoreFeatures } from './GhStoreFeatures';

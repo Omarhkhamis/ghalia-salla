@@ -18,3 +18,9 @@ export function withImageFallback<T extends Pick<Product, 'image'> & { thumbnail
     isPlaceholder: !product.thumbnail,
   };
 }
+
+/** No real photo: nothing sent, or one of Salla's stock "no image" pictures. */
+export function hasNoPhoto(product: Pick<Product, 'image'> & { thumbnail?: string | null }): boolean {
+  const url = product.image?.url || product.thumbnail || '';
+  return !url || /placeholder|s-empty|no-image/i.test(url);
+}

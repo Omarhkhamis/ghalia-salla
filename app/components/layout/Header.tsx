@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
-import { SallaSearch } from '@salla.sa/twilight-components-react/search';
 import { SallaSocial } from '@salla.sa/twilight-components-react/social';
 import { SallaUserMenu } from '@salla.sa/twilight-components-react/user-menu';
 import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summary';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
-import { Image } from '@salla.sa/twilight-theme-engine/common';
+import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
+import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
+import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
@@ -17,7 +18,7 @@ import { HeaderNav } from './HeaderNav';
 import { HeaderTopnav } from './HeaderTopnav';
 import { PageAdvertisements } from './PageAdvertisements';
 
-/** Opens the Salla search modal (the `<SallaSearch />` at the end of the header). */
+/** Opens the Salla search modal (the `<SallaSearch />` mounted in ThemeLayout). */
 const openSearch = () => window.salla?.event?.dispatch('search::open');
 
 const openScopes = () => window.salla?.event?.dispatch('scopes::open');
@@ -36,6 +37,32 @@ function SearchButton({ label }: { label: string }) {
       onClick={openSearch}
     >
       <SearchIcon aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Heart in the bar: the customer's wishlist; a guest gets the login window first. */
+function WishlistButton({ label }: { label: string }) {
+  const { isLoggedIn } = useUser();
+  const { count } = useWishlist();
+  const icon = (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+    </svg>
+  );
+  return isLoggedIn ? (
+    <Link to="/wishlist" className="header-action gh-head-wish" aria-label={label}>
+      {icon}
+      {count > 0 && <span className="gh-head-wish__n">{count}</span>}
+    </Link>
+  ) : (
+    <button
+      type="button"
+      className="header-action gh-head-wish"
+      aria-label={label}
+      onClick={() => window.salla?.event?.dispatch('login::open')}
+    >
+      {icon}
     </button>
   );
 }
@@ -101,7 +128,8 @@ function HeaderIntro({ isHomePage }: { isHomePage: boolean }) {
  *
  * The menu opens a slide-in drawer at every breakpoint ({@link HeaderNav}); the
  * search icon opens the Salla search modal through the `search::open` event
- * (the `<SallaSearch />` instance mounted at the end of this header). Styling
+ * (the `<SallaSearch />` instance lives in ThemeLayout, not here: Salla's mobile
+ * app hides the header, and search must keep working there). Styling
  * lives in `styles/04-components/header.scss`. The `header:start` / `header:end`
  * hook slots are kept for installed apps.
  *
@@ -281,6 +309,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               <SallaCartSummary className="header-action">
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />
               </SallaCartSummary>
+              <WishlistButton label={t('common.titles.wishlist', 'Wishlist')} />
               <SearchButton label={searchLabel} />
             </div>
           </div>
@@ -290,8 +319,6 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
       {showIntro && <HeaderIntro isHomePage={isHomePage} />}
 
       <HeaderNav open={navOpen} onClose={() => setNavOpen(false)} />
-
-      <SallaSearch suppressHydrationWarning />
 
       <HookSlot name="header:end" />
     </header>

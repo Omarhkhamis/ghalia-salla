@@ -397,6 +397,8 @@ function StickyProductBar({
  * add-to-cart bar keeps `bg-white` for its mobile fixed-position backdrop.
  * Upgrade notes: `FORKS.md`.
  */
+const GH_OPTIONS_CONFIG = JSON.stringify({ 'single-option': { type: 'button' } });
+
 export function AddToCartForm({
   product,
   stickyAddToCart,
@@ -485,6 +487,8 @@ export function AddToCartForm({
             ref={optionsRef}
             options={JSON.stringify(product.options)}
             productId={product.id}
+            // Ghalia: single options (weights) as a grid of buttons, as in the design.
+            config={GH_OPTIONS_CONFIG}
           />
         </ProductOptionsPanel>
       )}

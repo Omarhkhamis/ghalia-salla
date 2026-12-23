@@ -36,6 +36,19 @@ vi.mock('@salla.sa/twilight-theme-engine/layout', () => ({ MadeWithSalla: () => 
 vi.mock('@salla.sa/twilight-theme-engine/api/menu', () => ({
   menu: { footer: async () => state.footerMenu },
 }));
+vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
+  category: {
+    queries: {
+      list: () => ({
+        queryKey: ['categories'],
+        queryFn: async () => [
+          { id: 1, name: 'Saudi coffee', url: '/c1', sub_categories: [{ id: 2, name: 'Hareri', url: '/c2' }] },
+          { id: 3, name: 'Turkish', url: '/c3', sub_categories: [] },
+        ],
+      }),
+    },
+  },
+}));
 vi.mock('@salla.sa/twilight-components-react/apps-icons', () => ({ SallaAppsIcons: () => null }));
 vi.mock('@salla.sa/twilight-components-react/contacts', () => ({
   SallaContacts: ({ isHeader }: { isHeader?: boolean }) => (
@@ -108,19 +121,34 @@ describe('Footer', () => {
 
   it('keeps the important links column when the footer menu has links', async () => {
     renderFooter();
-    await waitFor(() => expect(screen.getByText('Important links')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Information')).toBeTruthy());
     expect(screen.getByTestId('footer-menu')).toBeTruthy();
   });
 
   it('drops the important links heading when the footer menu is empty', async () => {
     state.footerMenu = [];
     renderFooter();
-    await waitFor(() => expect(screen.queryByText('Important links')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Information')).toBeNull());
   });
 
   it('keeps the compact contacts row in the centered layout', () => {
     state.theme = { settings: { footer_layout: 'centered' } };
     renderFooter();
     expect(screen.getByTestId('contacts-row')).toBeTruthy();
+  });
+
+  it('groups the shop column by parent category, the rest under other types', async () => {
+    renderFooter();
+    await waitFor(() => expect(screen.getByText('Saudi coffee')).toBeTruthy());
+    expect(screen.getByText('Hareri')).toBeTruthy();
+    expect(screen.getByText('Other types')).toBeTruthy();
+    expect(screen.getByText('All products')).toBeTruthy();
+  });
+
+  it('hides the shop column when the merchant turned it off', async () => {
+    state.theme = { settings: { gh_footer_shop: false } };
+    renderFooter();
+    await waitFor(() => expect(screen.getByText('Information')).toBeTruthy());
+    expect(screen.queryByText('Saudi coffee')).toBeNull();
   });
 });

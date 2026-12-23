@@ -1,0 +1,383 @@
+/* =========================================================================
+   Ghalia chrome: page colour, header, nav drawer, announcement bar, mobile
+   bottom bar, footer, WhatsApp button, accents on the engine's pages.
+   Loaded after the Raed component styles so these rules win.
+   ========================================================================= */
+
+body {
+  color: var(--gh-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* `body`: app.css sets `.app-inner { bg-white }` after this file. */
+body .app-inner {
+  background: var(--gh-page);
+}
+
+:focus-visible {
+  outline-color: var(--gh-gold);
+}
+
+h1,
+h2,
+.s-block__title h2,
+.s-products-carousel__title {
+  font-family: var(--gh-head);
+}
+
+/* ---- Announcement bar (store advertisements) -------------------------- */
+.s-advertisement-content {
+  padding-block: 7px !important;
+}
+
+.s-advertisement-content-main {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+
+  @media (min-width: 1024px) {
+    font-size: 13px !important;
+  }
+}
+
+/* ---- Header -------------------------------------------------------------- */
+.site-header__bar {
+  background: var(--gh-page);
+  border-bottom: 1px solid var(--gh-line);
+
+  &.is-scrolled {
+    box-shadow: none !important;
+    border-color: var(--gh-line) !important;
+  }
+}
+
+.site-header__bar-inner {
+  min-height: 58px !important;
+
+  @media (min-width: 1024px) {
+    min-height: 72px !important;
+  }
+}
+
+.site-header__bar-outer {
+  min-height: 58px !important;
+
+  @media (min-width: 1024px) {
+    min-height: 72px !important;
+  }
+}
+
+.site-header__bar.is-scrolled .site-header__bar-inner {
+  min-height: 56px !important;
+
+  @media (min-width: 1024px) {
+    min-height: 64px !important;
+  }
+}
+
+.site-header__brand img {
+  height: 46px !important;
+}
+
+.site-header__bar.is-scrolled .site-header__brand img {
+  height: 38px !important;
+}
+
+.header-action {
+  width: 42px;
+  height: 42px;
+  color: var(--gh-ink);
+
+  &:hover {
+    background: var(--gh-soft);
+    color: var(--gh-brand);
+  }
+
+  svg:not(.s-user-menu-dropdown-item *) {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.7;
+  }
+}
+
+.gh-head-wish {
+  position: relative;
+  display: grid;
+  place-items: center;
+
+  &__n {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: 0;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 4px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--gh-oud);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+  }
+}
+
+.site-header__mainmenu {
+  font-size: 14.5px;
+  font-weight: 500;
+
+  a:hover,
+  .s-menu-root-level > a:hover {
+    color: var(--gh-brand);
+  }
+}
+
+.site-nav-drawer__link {
+  &:hover,
+  &.is-active {
+    color: var(--gh-brand) !important;
+  }
+}
+
+.site-nav-drawer__link-img {
+  border-radius: 50%;
+  border: 1px solid var(--gh-line);
+  background: var(--gh-paper);
+}
+
+/* ---- Mobile bottom bar: the design's flat 5-tab bar -------------------- */
+.mobile-bottom-bar-scrim {
+  display: none !important;
+}
+
+.mobile-bottom-bar {
+  padding: 0 !important;
+  pointer-events: auto;
+}
+
+.mobile-bottom-bar__inner {
+  max-width: none !important;
+  height: calc(64px + var(--safe-bottom)) !important;
+  padding: 0 0 var(--safe-bottom) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-top: 1px solid var(--gh-line);
+  background: var(--gh-paper) !important;
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0 !important;
+}
+
+.mobile-bottom-bar__item {
+  flex-direction: column;
+  gap: 3px !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: var(--gh-muted) !important;
+  background: transparent !important;
+  font-size: 11px;
+
+  svg {
+    width: 22px !important;
+    height: 22px !important;
+    stroke-width: 1.7 !important;
+  }
+
+  &.is-active {
+    color: var(--gh-brand) !important;
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 28px;
+      height: 2.5px;
+      border-radius: 0 0 3px 3px;
+      background: var(--gh-brand);
+      transform: translateX(-50%);
+    }
+  }
+}
+
+.mobile-bottom-bar__label,
+.mobile-bottom-bar__item.is-active .mobile-bottom-bar__label {
+  max-width: none !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  font-size: 11px !important;
+  font-weight: inherit !important;
+  line-height: 1.2 !important;
+}
+
+.mobile-bottom-bar__badge {
+  top: -4px;
+  bottom: auto !important;
+  inset-inline-start: auto;
+  left: auto !important;
+  inset-inline-end: -9px;
+  transform: none !important;
+  background: var(--gh-brand) !important;
+  border-color: var(--gh-paper) !important;
+  animation: none !important;
+}
+
+/* ---- Footer ------------------------------------------------------------ */
+.store-footer {
+  font-size: 15px;
+
+  &.gh-foot--dark {
+    background: var(--gh-oud);
+    color: var(--gh-sand);
+  }
+
+  &.gh-foot--logo-light .store-footer__logo img {
+    filter: brightness(0) invert(0.93) sepia(0.12);
+  }
+
+  &.gh-foot--light {
+    background: var(--gh-soft);
+    color: var(--gh-muted);
+  }
+
+  h3 {
+    font-family: var(--font-main);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  &.gh-foot--dark {
+    .s-menu-footer-item,
+    .s-contacts-item,
+    .s-contacts-item a,
+    .copyright-text a {
+      color: var(--gh-sand) !important;
+    }
+
+    a:hover {
+      color: #fff !important;
+    }
+
+    .social-link,
+    .s-social-link a {
+      background: transparent;
+      border-color: rgb(223 214 203 / 0.4);
+      color: var(--gh-sand);
+    }
+  }
+}
+
+.gh-foot-shop {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+
+  h3 {
+    margin-bottom: 8px;
+  }
+
+  &__l {
+    display: block;
+    padding-block: 4px;
+  }
+
+  &__all {
+    justify-self: start;
+    font-weight: 600;
+    border-bottom: 1px solid currentColor;
+  }
+}
+
+/* The design keeps the footer on phones too (legal line, links, payments),
+   above the bottom bar; Raed moves it into the account sheet. */
+@media (max-width: 767px) {
+  .store-footer:not(.store-footer--sheet) {
+    > .store-footer__inner,
+    > .store-footer__bottom {
+      display: block !important;
+    }
+
+    padding-bottom: calc(64px + var(--safe-bottom));
+  }
+}
+
+/* ---- WhatsApp float ---------------------------------------------------- */
+.gh-wa {
+  position: fixed;
+  z-index: 215;
+  inset-inline-start: 16px;
+  bottom: calc(64px + var(--safe-bottom) + 16px);
+  height: 48px;
+  min-width: 48px;
+  border-radius: 999px;
+  background: var(--gh-brand);
+  color: var(--gh-on-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 12px;
+  box-shadow: 0 10px 24px -8px rgb(43 49 36 / 0.7);
+  transition:
+    bottom 0.25s ease,
+    transform 0.3s ease,
+    opacity 0.3s ease;
+
+  svg {
+    width: 26px;
+    height: 26px;
+    flex: none;
+  }
+
+  span {
+    display: none;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &.is-hidden {
+    transform: translateX(-90px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [dir='ltr'] &.is-hidden {
+    transform: translateX(90px);
+  }
+
+  /* Clear the product page's sticky add-to-cart bar. */
+  body:has(.s-product-sticky-bar, .sticky-add-to-cart) & {
+    bottom: calc(64px + var(--safe-bottom) + 86px);
+  }
+
+  @media (min-width: 768px) {
+    bottom: 24px;
+    inset-inline-start: 24px;
+    height: 52px;
+    padding-inline: 14px;
+
+    span {
+      display: inline;
+    }
+  }
+}
+
+/* ---- Engine pages: shared accents --------------------------------------- */
+.s-breadcrumb-item a:hover {
+  color: var(--gh-brand);
+}
+
+/* Product page and cart titles in the heading font. */
+.s-product-page-title,
+.product-single h1,
+.cart-page h1 {
+  font-family: var(--gh-head);
+}

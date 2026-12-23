@@ -29,6 +29,19 @@ import {
 } from './components/home/FeaturedProducts';
 import { PhotosSliderWithText } from './components/home/PhotosSliderWithText';
 import { registerThemeHooks } from './hooks';
+import {
+  GhBestSellers,
+  GhCategories,
+  GhFaq,
+  GhFeature,
+  GhGuide,
+  GhHero,
+  GhProductsRail,
+  GhPromo,
+  GhStoreFeatures,
+  GhStory,
+} from './components/home/ghalia';
+import { GhProductCard } from './components/product/GhProductCard';
 import { ProductListSkeleton } from './components/product/ProductListSkeleton';
 
 const ProductListPage = lazy(() =>
@@ -37,6 +50,11 @@ const ProductListPage = lazy(() =>
 
 // Register theme-level hooks (AddProductToast, DigitalFilesSettings, etc.)
 registerThemeHooks();
+
+// Ghalia card everywhere the engine draws a product card (listings, related,
+// wishlist…). `override()` alone is ignored: register first, then override.
+registry.register('product:card', GhProductCard);
+registry.override('product:card', GhProductCard);
 
 registry.register('product:list-page', ProductListPage);
 registry.register('product:list-skeleton', ProductListSkeleton);
@@ -77,12 +95,36 @@ registerHomeComponents({
   'slider-products-with-header': SliderProductsWithHeader,
   'enhanced-square-banners': EnhancedSquareBanners,
   blog: Blog,
+  // Ghalia blocks (twilight.json `home.gh-*`), and the design's trust strip
+  // as a re-skin of the engine's own `store-features` block.
+  'gh-hero': GhHero,
+  'gh-categories': GhCategories,
+  'gh-best-sellers': GhBestSellers,
+  'gh-feature': GhFeature,
+  'gh-story': GhStory,
+  'gh-promo': GhPromo,
+  'gh-products-rail': GhProductsRail,
+  'gh-guide': GhGuide,
+  'gh-faq': GhFaq,
+  'store-features': GhStoreFeatures,
 });
 
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
 // the literal `styleN` values; this covers the semantic `view_style`s too.
 // `custom-testimonials` gets `s-block--full-bg` so the gray band runs edge-to-edge.
 registerHomeComponentConfig({
+  // Ghalia blocks: full-bleed sections own their spacing, so no `s-block`
+  // padding; heights reserve the loaded block for the lazy (4th+) placements.
+  'gh-hero': { className: 's-block s-block--gh gh-block-hero', height: '470px' },
+  'gh-categories': { className: 's-block s-block--gh', height: '300px' },
+  'gh-best-sellers': { className: 's-block s-block--gh', height: '680px' },
+  'gh-feature': { className: 's-block s-block--gh', height: '460px' },
+  'gh-story': { className: 's-block s-block--gh gh-block-full', height: '760px' },
+  'gh-promo': { className: 's-block s-block--gh', height: '400px' },
+  'gh-products-rail': { className: 's-block s-block--gh gh-block-full', height: '540px' },
+  'gh-guide': { className: 's-block s-block--gh gh-block-full s-block--full-bg', height: '720px' },
+  'gh-faq': { className: 's-block s-block--gh gh-block-full s-block--full-bg', height: '640px' },
+  'store-features': { className: 's-block s-block--gh', height: '160px' },
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,

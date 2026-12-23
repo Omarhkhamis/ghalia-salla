@@ -1,0 +1,486 @@
+/* =========================================================================
+   Ghalia product cards — app/components/product/{GhCardParts,GhProductCard,
+   GhWideCard,GhQuickView}.tsx: the cream card used in every list, the large
+   card of the `gh-feature` block, and the quick view sheet.
+   ========================================================================= */
+
+/* The card keeps `s-product-card-entry` for apps that look for it; the
+   component CSS paints that class white with its own radius, so set ours. */
+.gh-card.s-product-card-entry {
+  background: var(--gh-paper);
+  border-radius: 14px;
+  justify-content: flex-start;
+}
+
+.gh-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid var(--gh-line);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+
+  &:hover {
+    border-color: var(--gh-line-2);
+    box-shadow: 0 12px 30px -18px rgb(43 49 36 / 0.35);
+  }
+
+  @media (max-width: 480px) {
+    padding: 6px;
+  }
+
+  &__media {
+    position: relative;
+  }
+
+  &__ph {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: var(--gh-sand);
+    overflow: hidden;
+
+    > div,
+    img {
+      width: 100%;
+      height: 100%;
+    }
+
+    img:not(.gh-branch) {
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
+
+  &:hover &__ph img:not(.gh-branch) {
+    transform: scale(1.04);
+  }
+
+  &.is-out &__ph {
+    opacity: 0.55;
+    filter: grayscale(0.4);
+  }
+
+  &__info {
+    padding: 12px 4px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+
+  &__cat {
+    font-size: 12px;
+    color: var(--gh-muted);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--gh-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    a:hover {
+      color: var(--gh-brand);
+    }
+
+    @media (max-width: 480px) {
+      font-size: 14px;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    padding-block: 10px 0;
+
+    > small {
+      font-size: 12px;
+      color: var(--gh-muted);
+      white-space: nowrap;
+
+      @media (max-width: 480px) {
+        display: none;
+      }
+    }
+  }
+
+  &__add {
+    padding-top: 10px;
+  }
+
+  &__btn {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 42px;
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 15px;
+    background: var(--gh-brand);
+    color: var(--gh-on-brand);
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: var(--gh-brand-2);
+    }
+  }
+
+  &__add {
+    salla-add-product-button,
+    salla-button {
+      display: block;
+      width: 100%;
+    }
+
+    .s-button-element {
+      width: 100%;
+      height: 42px;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    &.is-out .s-button-element {
+      background: transparent !important;
+      color: var(--gh-brand) !important;
+      box-shadow: inset 0 0 0 1px var(--gh-brand);
+      border-color: transparent !important;
+    }
+  }
+}
+
+/* A product without a photo: its category's name on the oud colour. */
+.gh-tile {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--gh-oud);
+  color: var(--gh-sand);
+  text-align: center;
+  font-family: var(--gh-head);
+
+  .gh-branch {
+    width: 70%;
+    height: auto;
+    top: -6%;
+    inset-inline-end: 4%;
+    opacity: 0.22;
+  }
+
+  small {
+    position: relative;
+    font-size: 30px;
+    line-height: 1.1;
+  }
+
+  b {
+    position: relative;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    padding-inline: 8px;
+  }
+}
+
+.gh-tag {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  inset-inline-start: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gh-brand);
+  color: var(--gh-on-brand);
+  pointer-events: none;
+
+  &--sale {
+    background: var(--gh-sale);
+    color: #fff;
+  }
+
+  &--out {
+    background: var(--gh-ink);
+    color: #fff;
+  }
+}
+
+.gh-wish {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gh-ink);
+  background: rgb(248 243 236 / 0.92);
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  &.is-on svg {
+    fill: var(--gh-oud);
+    stroke: var(--gh-oud);
+  }
+}
+
+.gh-price {
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+  color: var(--gh-ink);
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+
+  del {
+    font-size: 13px;
+    color: var(--gh-muted);
+    font-weight: 400;
+  }
+
+  &__from {
+    font-size: 12px;
+    color: var(--gh-muted);
+    font-weight: 400;
+  }
+
+  .sicon-sar {
+    font-size: 0.85em;
+  }
+}
+
+/* ---- List view ----------------------------------------------------------- */
+.gh-card--horizontal {
+  flex-direction: row;
+  gap: 14px;
+  align-items: center;
+
+  .gh-card__media {
+    width: 118px;
+    flex: none;
+  }
+
+  .gh-card__info {
+    padding: 0;
+  }
+
+  .gh-tile small {
+    display: none;
+  }
+}
+
+/* ---- Rows the card lives in ---------------------------------------------- */
+.gh-prail {
+  grid-auto-columns: 46%;
+
+  @media (min-width: 700px) {
+    grid-auto-columns: calc((100% - 24px) / 3);
+  }
+
+  @media (min-width: 1100px) {
+    grid-auto-columns: calc((100% - 36px) / 4);
+  }
+}
+
+.s-products-list-vertical-cards .gh-card,
+.s-products-list-wrapper .gh-card,
+.s-products-carousel__slide > .gh-card {
+  height: 100%;
+}
+
+/* ---- Large card ---------------------------------------------------------- */
+.gh-wide {
+  display: grid;
+  gap: 16px;
+  background: var(--gh-paper);
+  border: 1px solid var(--gh-line);
+  border-radius: 18px;
+  padding: 14px;
+  min-width: 0;
+
+  @media (min-width: 600px) {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 24px;
+    padding: 16px;
+  }
+
+  &__media {
+    position: relative;
+
+    .gh-tag {
+      top: auto;
+      bottom: 12px;
+    }
+  }
+
+  &__ph {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--gh-arch);
+    background: var(--gh-sand);
+
+    > div,
+    img:not(.gh-branch) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+
+    h3 {
+      font-family: var(--gh-head);
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--gh-ink);
+
+      a:hover {
+        color: var(--gh-brand);
+      }
+    }
+
+    p {
+      margin: 0;
+      color: var(--gh-muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .gh-card__row {
+      margin-top: 8px;
+      justify-content: flex-start;
+      gap: 10px;
+
+      > small {
+        display: inline;
+      }
+    }
+
+    .gh-price {
+      font-family: var(--gh-head);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--gh-brand);
+
+      del,
+      small {
+        font-family: var(--font-main);
+        font-size: 15px;
+      }
+    }
+
+    .gh-card__btn,
+    .s-button-element {
+      height: 48px;
+    }
+  }
+}
+
+/* ---- Quick view ----------------------------------------------------------- */
+.gh-qv {
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+
+    h3 {
+      font-family: var(--gh-head);
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--gh-ink);
+    }
+  }
+
+  &__ph {
+    flex: none;
+    width: 68px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 34px 34px 8px 8px;
+    background: var(--gh-sand);
+
+    > div,
+    img:not(.gh-branch) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gh-tile > :not(.gh-branch) {
+      display: none;
+    }
+  }
+
+  &__more {
+    display: inline-block;
+    margin-top: 12px;
+  }
+
+  &__skel span {
+    height: 44px;
+  }
+
+  .product-form {
+    margin-top: 4px;
+    gap: 14px;
+  }
+
+  /* Price, quantity and button stay in view while long options scroll. */
+  .sticky-product-bar {
+    position: sticky;
+    bottom: -16px;
+    z-index: 2;
+    margin-inline: -16px;
+    padding: 12px 16px 14px;
+    background: var(--gh-paper) !important;
+    border-top: 1px solid var(--gh-line);
+
+    &__quantity {
+      margin-bottom: 10px;
+    }
+
+    &__btn {
+      margin-top: 0;
+    }
+  }
+}

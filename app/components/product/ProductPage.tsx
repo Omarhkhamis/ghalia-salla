@@ -3,7 +3,6 @@ import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order
 import { SallaOffer } from '@salla.sa/twilight-components-react/offer';
 import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
-import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useProduct } from '@salla.sa/twilight-theme-engine/hooks/useProduct';
 import { useComments } from '@salla.sa/twilight-theme-engine/hooks/useComments';
 import { Breadcrumb, RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
@@ -14,7 +13,8 @@ import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common';
-import { ProductsSlider } from '../home';
+import { GhProductAccordion, GhProductAssist } from './GhProductExtras';
+import { GhRelated } from '../ghalia/Related';
 
 /**
  * "Similar products" slider. A separate component (not inline in
@@ -22,32 +22,13 @@ import { ProductsSlider } from '../home';
  * `<Fragment>` and resets for free on every product → product navigation,
  * instead of needing a `useEffect` to reset it by hand.
  */
-function RelatedProducts({ productId, title }: { productId: number; title: string }) {
-  // `null` until the related-products list resolves; `0` once we know there are
-  // none — then the lazy `<section>` / `.container` wrapper is dropped entirely
-  // rather than left empty in the DOM.
-  const [relatedCount, setRelatedCount] = useState<number | null>(null);
-
+function RelatedProducts({ productId, categoryId }: { productId: number; categoryId?: number | string | null }) {
   return (
     <>
       <HookSlot name="product:related.start" />
-      {/* Dropped once we know there are no related products, so no empty
-          `<section>` / `.container` is left behind. `estimatedHeight="0"`: until
-          then, don't reserve 400px for a block that may render nothing. */}
-      {relatedCount !== 0 && (
-        <RenderWhenVisible estimatedHeight="0px">
-          <div className="container">
-            <ProductsSlider
-              data={{
-                products: { source: 'related', source_value: productId },
-                title,
-                display_all_url: '',
-              }}
-              onResolve={setRelatedCount}
-            />
-          </div>
-        </RenderWhenVisible>
-      )}
+      <RenderWhenVisible estimatedHeight="0px">
+        <GhRelated productId={productId} categoryId={categoryId} />
+      </RenderWhenVisible>
       <HookSlot name="product:related.end" />
     </>
   );
@@ -67,7 +48,6 @@ function RelatedProducts({ productId, title }: { productId: number; title: strin
  */
 export function ProductPage({ product: initialProduct, page }: ProductPageProps) {
   const { theme, store } = useTwilight();
-  const { t } = useTranslation();
   const { product } = useProduct(initialProduct);
   const { commentsKey } = useComments();
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
@@ -112,15 +92,16 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         scope={blockScope}
       />
 
-      <div className="container">
+      <div className="container gh-pp">
         {theme?.settings?.product_show_breadcrumbs !== false && <Breadcrumb page={page} />}
 
         <HookSlot name="product:start" />
 
-        <div className="flex flex-col items-start md:flex-row" id={`product-${product.id}`}>
+        {/* Ghalia: gallery and details side by side (1.1fr / 1fr) from md, stacked on phones. */}
+        <div className="gh-pp-grid" id={`product-${product.id}`}>
           <ProductGallery product={product} />
 
-          <div className="main-content md:sticky md:overflow-hidden md:top-24 w-full md:w-2/4 md:pb-16">
+          <div className="main-content gh-pp-info">
             <HookSlot name="product:details.start" />
             {/* Loader product: like Twig, the header price stays the unit price; only the SKU and barcode are live */}
             <ProductDetails
@@ -128,12 +109,15 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
               sku={product.sku}
               barcode={product.barcode}
               showTags={theme.settings.show_tags}
+              withDescription={false}
             />
             <HookSlot name="product:details.end" />
 
             <HookSlot name="product:single.form.start" />
             <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart} />
             <HookSlot name="product:single.form.end" />
+            <GhProductAssist product={product} />
+            <GhProductAccordion product={initialProduct} />
             {/* Twig renders this hook and its merchant blocks after the form */}
             <HookSlot name="product:single.description.end" context={{ product }} />
             <PageBlocks hook="product:single.description.end" scope={blockScope} />
@@ -156,7 +140,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         // `estimatedHeight="0"`: `RenderWhenVisible` hard-codes `min-height` on its
         // wrapper section and never clears it, so the default 400px leaves an empty
         // gap when the product has no reviews. Comments size themselves once present.
-        <RenderWhenVisible estimatedHeight="0px" className="s-block--full-bg">
+        <RenderWhenVisible estimatedHeight="0px" className="s-block--full-bg gh-pp-reviews">
           <SallaComments key={commentsKey} itemId={product.id} type={'product' as never} />
         </RenderWhenVisible>
       )}
@@ -168,7 +152,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         scope={blockScope}
       />
 
-      <RelatedProducts productId={product.id} title={t('pages.products.similar_products')} />
+      <RelatedProducts productId={product.id} categoryId={product.category?.id} />
 
       {/* App-block hook `product.single.after_product_recommendations` — end of the product page */}
       <BlockHookSlot

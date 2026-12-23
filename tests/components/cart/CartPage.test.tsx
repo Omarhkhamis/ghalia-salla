@@ -56,6 +56,13 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({ children }: { children?: unknown }) => <a>{children as never}</a>,
   Image: () => <img alt="" />,
 }));
+// Ghalia extras (payments, trust lines, related row, mobile checkout bar) have no
+// bearing on the cart's own states under test.
+vi.mock('../../../app/components/cart/GhCartExtras', () => ({
+  GhCartTrust: () => null,
+  GhCartRelated: () => null,
+  GhCartBar: () => null,
+}));
 vi.mock('@salla.sa/twilight-theme-engine/cart', () => ({
   CartSummary: () => null,
   SeoCartWidget: () => null,

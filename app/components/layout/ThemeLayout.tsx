@@ -1,16 +1,18 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import themeTranslations from 'virtual:twilight/theme-translations';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
+import { SallaSearch } from '@salla.sa/twilight-components-react/search';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { ImportantLinksSheet } from './ImportantLinksSheet';
 import { MobileAccountSheet } from './MobileAccountSheet';
 import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
+import { WhatsAppFloat } from './WhatsAppFloat';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 
 /**
@@ -87,6 +89,14 @@ function GlobalModals() {
 
   return (
     <>
+      {/* Search modal, opened by `search::open` (header icon, bottom bar). Mounted here,
+          not in the header: Salla's mobile app hides the header, and search must stay
+          reachable there (review note, Dec 2026). Not lazy, so the event always has a
+          listener. The wrapper hides the SSR skeleton, which would otherwise take room. */}
+      <div className="gh-global-search">
+        <SallaSearch suppressHydrationWarning />
+      </div>
+
       <Suspense>
         <SallaOfferModal />
       </Suspense>
@@ -164,10 +174,25 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     ? ' square-photos--cover'
     : '';
 
+  // Ghalia: the oud accent (`gh_accent_color`), the page's cream background
+  // (`gh_page_color`) and the Markazi headings switch (`gh_heading_font`), as
+  // CSS variables / a class on the page wrapper.
+  const gh = (theme?.settings ?? {}) as Record<string, unknown>;
+  const ghStyle: Record<string, string> = {};
+  for (const [id, name] of [
+    ['gh_accent_color', '--gh-accent'],
+    ['gh_page_color', '--gh-page-color'],
+  ]) {
+    const color = gh[id];
+    if (typeof color === 'string' && /^#[0-9a-f]{3,8}$/i.test(color.trim())) ghStyle[name] = color.trim();
+  }
+  const headFont = gh.gh_heading_font === false ? ' gh-no-head-font' : '';
+
   return (
     <>
       <div
-        className={`app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}`}
+        className={`app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}${headFont}`}
+        style={ghStyle as CSSProperties}
         suppressHydrationWarning
       >
         <Header navOpen={navOpen} onNavOpenChange={setNavOpen} />
@@ -180,6 +205,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
             to `.store-footer` (a "recently viewed" section on agran): inside a boundary still
             waiting, React found their nodes, failed to hydrate (React #418) and dropped them. */}
         <Footer />
+        <WhatsAppFloat />
         <MobileBottomBar
           navOpen={navOpen}
           onOpenNav={() => setNavOpen(true)}

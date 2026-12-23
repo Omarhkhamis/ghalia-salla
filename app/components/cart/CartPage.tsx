@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SallaConditionalOffer } from '@salla.sa/twilight-components-react/conditional-offer';
 import { SallaOffer } from '@salla.sa/twilight-components-react/offer';
@@ -11,7 +11,10 @@ import { CartSkeleton } from '@salla.sa/twilight-theme-engine/skeleton';
 import { loyalty } from '@salla.sa/twilight-theme-engine/api/loyalty';
 import { cart } from '@salla.sa/twilight-theme-engine/api/cart';
 import type { CartPageProps } from '@salla.sa/twilight-theme-engine/routes/cart';
+import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { CartItem } from './CartItem';
+import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { GhCartBar, GhCartRelated, GhCartTrust } from './GhCartExtras';
 
 /** Whether a failed request was answered 404 (the engine's API client throws ky's `HTTPError`). */
 function isNotFound(error: unknown): boolean {
@@ -31,6 +34,8 @@ function CartPageContent({ page }: CartPageProps) {
   const { store } = useTwilight();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { format } = useMoney();
+  const itemsRef = useRef<HTMLDivElement>(null);
   // Tells the SDK this is the cart page on a direct load, so `<salla-product-options>`
   // pre-checks each item's selected option.
   usePageConfig(page);
@@ -122,32 +127,25 @@ function CartPageContent({ page }: CartPageProps) {
   }
 
   return (
-    <div className="container">
+    <div className="container gh-cart">
       {/* Analytics — no visible UI, fires GTM checkout events */}
       <SeoCartWidget cart={cartData} />
 
       <Breadcrumb page={page} />
-      <h1 className="sr-only">{t('common.titles.cart', 'Cart')}</h1>
+      <h1 className="gh-cart__title">
+        {t('gh.cart.title', 'Your cart')}{' '}
+        <small>
+          ({cartData.items.reduce((n, item) => n + (Number(item.quantity) || 0), 0)}{' '}
+          {t('gh.cart.pieces', 'pieces')})
+        </small>
+      </h1>
       <SallaConditionalOffer />
 
       <HookSlot name="cart:start" />
 
-      <div className="pt-5 flex flex-col items-start lg:flex-row pb-6 lg:pb-20">
-        <div className="main-content w-full lg:w-[calc(100%-384px)]">
+      <div className="gh-cart-grid">
+        <div className="main-content gh-cart-items" ref={itemsRef}>
           <HookSlot name="cart:items.start" context={{ cartItems: cartData.items }} />
-
-          <div className="cart-titles hidden md:flex rtl:space-x-reverse md:space-x-12 items-center border-b border-gray-200 pb-4 text-sm font-bold text-gray-900 mb-5">
-            <span className="flex-1">
-              {t('blocks.cart.products', 'Products')} ({cartData.items.length})
-            </span>
-            <span className="flex gap-6 md:gap-8">
-              <span className="w-[120px] text-center">
-                {t('pages.products.quantity', 'Quantity')}
-              </span>
-              <span>{t('blocks.cart.item_total', 'Total')}</span>
-              <span className="w-5" aria-hidden="true"></span>
-            </span>
-          </div>
 
           {cartData.items.map((item, index) => (
             <CartItem key={item.id} item={item} isFirst={index === 0} onMutated={refetchCart} />
@@ -179,8 +177,12 @@ function CartPageContent({ page }: CartPageProps) {
 
           <SallaOffer />
           <HookSlot name="cart:items.end" />
+          <Link to="/" className="gh-lnk gh-cart__more">
+            {t('pages.cart.continue_shopping', 'Continue shopping')}
+          </Link>
         </div>
 
+        <div className="gh-cart-side">
         <CartSummary
           cart={cartData}
           applyCouponEnabled={store.settings?.cart?.apply_coupon_enabled}
@@ -190,9 +192,13 @@ function CartPageContent({ page }: CartPageProps) {
           gift={cartData.gift}
           loyaltyPoints={loyaltyPoints ?? undefined}
         />
+        <GhCartTrust />
+        </div>
       </div>
 
       <HookSlot name="cart:end" />
+      <GhCartRelated productId={Number(cartData.items[0]?.product_id) || undefined} />
+      <GhCartBar total={format(cartData.total)} itemsRef={itemsRef} />
     </div>
   );
 }

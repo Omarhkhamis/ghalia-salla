@@ -152,9 +152,9 @@ function CartItemInfo({ item }: { item: CartItemType }) {
   const { format } = useMoney();
 
   return (
-    <div className="space-y-1">
-      <div className="text-gray-900 leading-6 text-lg font-bold">
-        <Link to={item.url} className="text-base">
+    <div className="gh-cl__info">
+      <div className="gh-cl__title">
+        <Link to={item.url}>
           {item.product_name}
         </Link>
       </div>
@@ -321,17 +321,17 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
 
   return (
     <form ref={formRef} onChange={handleChange} id={`item-${item.id}`}>
-      <section className="cart-item relative border-b border-gray-200 pb-6 mb-6">
+      <section className="cart-item gh-cl relative">
         <input type="hidden" name="id" value={item.id} />
 
-        <div className="md:flex rtl:space-x-reverse md:space-x-12 items-start justify-between mb-4 last:mb-0">
-          <div className="flex flex-1 rtl:space-x-reverse space-x-4">
-            <Link to={item.url} className="relative overflow-hidden shrink-0">
+        <div className="gh-cl__grid">
+          <div className="gh-cl__main">
+            <Link to={item.url} className="gh-cl__ph relative overflow-hidden shrink-0">
               <Image
                 src={item.product_image}
                 alt={item.product_name}
-                className="flex-none w-24 h-20 object-center object-cover"
-                aspectRatio="6/5"
+                objectFit="contain"
+                aspectRatio="1/1"
                 priority={isFirst}
               />
 
@@ -345,18 +345,12 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
             <CartItemInfo item={item} />
           </div>
 
-          <div className="cart-item__controls mt-5 md:mt-0 flex gap-6 md:gap-8 justify-between items-center md:items-start">
+          <div className="cart-item__controls gh-cl__row">
             <CartItemQuantity item={item} disabled={deleting} onChange={changeQuantity} />
-
-            <p className="flex-none font-bold">
-              {/* label shows on mobile only — desktop has the column heading */}
-              <span className="md:hidden">{t('blocks.cart.item_total', 'Total')}: </span>
-              <span className="inline-block item-total">{cartItemTotalLabel(item, format, t)}</span>
-            </p>
 
             <button
               type="button"
-              className="cart-item__delete shrink-0 text-gray-400 transition-colors hover:text-red-600"
+              className="cart-item__delete gh-cl__rm shrink-0"
               aria-label={t('common.elements.remove', 'Remove from the cart')}
               aria-busy={deleting}
               disabled={deleting}
@@ -365,9 +359,16 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
               {deleting ? (
                 <span className="cart-item__delete-spinner" aria-hidden="true" />
               ) : (
-                <Delete01Icon aria-hidden="true" className="h-5 w-5" />
+                <>
+                  <Delete01Icon aria-hidden="true" className="h-4 w-4" />
+                  <span>{t('gh.cart.remove', 'Remove')}</span>
+                </>
               )}
             </button>
+
+            <p className="gh-cl__total gh-price">
+              <span className="inline-block item-total">{cartItemTotalLabel(item, format, t)}</span>
+            </p>
           </div>
         </div>
 

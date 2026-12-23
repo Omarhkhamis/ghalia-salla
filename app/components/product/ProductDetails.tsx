@@ -23,6 +23,11 @@ interface ProductDetailsProps {
   /** Live barcode of the selected variant; defaults to `product.barcode`. */
   barcode?: string | null;
   showTags?: boolean;
+  /**
+   * Render the description here (default). The Ghalia product page passes
+   * `false` and shows it in the "About the piece" accordion after the form.
+   */
+  withDescription?: boolean;
 }
 
 /**
@@ -40,6 +45,7 @@ export function ProductDetails({
   sku = product.sku,
   barcode = product.barcode,
   showTags = true,
+  withDescription = true,
 }: ProductDetailsProps) {
   const { t } = useTranslation();
   const hydrated = useHydrated();
@@ -69,7 +75,10 @@ export function ProductDetails({
 
       <div className="mb-2.5 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl leading-10 font-bold text-gray-800">{product.name}</h1>
+          {product.category?.name && (
+            <span className="gh-pp__cat">{product.category.name}</span>
+          )}
+          <h1 className="gh-pp__title">{product.name}</h1>
           {product.subtitle && (
             <h2 className="product-entry__sub-title text-sm text-gray-500 leading-6 font-normal">
               {product.subtitle}
@@ -93,19 +102,16 @@ export function ProductDetails({
         </div>
       )}
 
-      {product.is_taxable && (
-        <small className="color-grey">{t('pages.products.tax_included')}</small>
-      )}
-
       <ProductPrice product={product} />
 
-      <ProductDescription product={product} />
+      {withDescription && <ProductDescription product={product} />}
 
       {/* Metadata / specs — mobile only. On `md`+ it renders under the gallery
           slider instead (`ProductGallery`) — same hydration-gated mounting
           there, so together the two never run two `<SallaMetadata>` instances
-          at once past first paint; see the comment on that copy. */}
-      {product.has_metadata && (!hydrated || isMobile) && (
+          at once past first paint; see the comment on that copy. With
+          `withDescription={false}` the page shows specs in its own accordion. */}
+      {withDescription && product.has_metadata && (!hydrated || isMobile) && (
         <ProductMetadata className="mb-3 md:hidden" />
       )}
 
@@ -209,25 +215,27 @@ function ProductPrice({ product }: { product: Product }) {
   const { t } = useTranslation();
   // The API converts the amounts but still labels them in the store's own currency.
   const priceCurrency = getActiveCurrency(product.currency);
+  const onSale = !!(product.is_on_sale && product.sale_price);
 
+  // Ghalia: one large price in the heading font (sale price + struck-through
+  // regular, or "from" + starting price), "tax included" beside it.
   return (
-    <div className="flex whitespace-nowrap gap-4 items-center mb-2.5">
-      <div
-        className={`${product.is_on_sale ? '' : 'hidden'} space-x-2 rtl:space-x-reverse whitespace-nowrap`}
-      >
-        <p className="text-red-800 font-bold text-xl inline-block">
-          {product.sale_price} <CurrencySymbol currency={priceCurrency} />
-        </p>
-        <span className="text-gray-500 line-through">
-          {product.regular_price} <CurrencySymbol currency={priceCurrency} />
+    <div className="gh-pp-price">
+      <span className="gh-price gh-price--lg">
+        {!onSale && product.starting_price ? (
+          <small className="gh-price__from">{t('pages.products.starting_price')}</small>
+        ) : null}
+        <span className={onSale ? 'text-[var(--gh-sale)]' : undefined}>
+          {onSale ? product.sale_price : (product.starting_price ?? product.price)}{' '}
+          <CurrencySymbol currency={priceCurrency} />
         </span>
-      </div>
-      <div className={`gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}>
-        {product.starting_price && <span>{t('pages.products.starting_price')}</span>}
-        <p className="font-bold text-xl inline-block">
-          {product.starting_price ?? product.price} <CurrencySymbol currency={priceCurrency} />
-        </p>
-      </div>
+        {onSale && product.regular_price ? (
+          <del>
+            {product.regular_price} <CurrencySymbol currency={priceCurrency} />
+          </del>
+        ) : null}
+      </span>
+      {product.is_taxable && <span className="gh-pp-price__for">{t('pages.products.tax_included')}</span>}
     </div>
   );
 }
@@ -244,7 +252,7 @@ function lazyIframes(html: string): string {
   );
 }
 
-function ProductDescription({ product }: { product: Product }) {
+export function ProductDescription({ product }: { product: Product }) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const articleRef = useRef<HTMLElement>(null);

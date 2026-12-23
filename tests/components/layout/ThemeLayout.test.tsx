@@ -20,6 +20,9 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
   useUser: () => ({ isLoggedIn: true }),
 }));
+vi.mock('@salla.sa/twilight-components-react/search', () => ({
+  SallaSearch: () => <salla-search />,
+}));
 vi.mock('../../../app/components/layout/Footer', () => ({ Footer: () => <footer /> }));
 vi.mock('../../../app/components/layout/Header', () => ({ Header: () => null }));
 vi.mock('../../../app/components/layout/ImportantLinksSheet', () => ({
@@ -102,6 +105,12 @@ describe("ThemeLayout's component translations", () => {
     expect(html).toMatch(/<\/main><footer><\/footer>/);
   });
 
+  // Salla's mobile app hides the header, so the search modal lives in the layout (review note).
+  it('mounts the search modal outside the header', () => {
+    const { container } = render(<ThemeLayout>page</ThemeLayout>);
+    expect(container.querySelector('.gh-global-search salla-search')).toBeTruthy();
+  });
+
   it('renders without the SDK, as on the server', () => {
     const { getByText } = render(<ThemeLayout>page</ThemeLayout>);
     expect(getByText('page')).toBeTruthy();
@@ -121,7 +130,7 @@ describe('ThemeLayout product card image ratio', () => {
       options: { value: string }[];
       selected: { value: string }[];
     };
-    expect(setting.selected[0].value).toBe('auto');
+    expect(setting.selected[0].value).toBe('square');
     expect(setting.options.map((option) => option.value)).toEqual([
       'auto',
       'square',

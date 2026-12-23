@@ -27,4 +27,11 @@ export function registerThemeHooks() {
     },
     50
   );
+
+  // Ghalia: post-purchase recommendations under the order items on the
+  // thank-you page (`<salla-post-purchase>`, twilight-components ≥ 3.0.97).
+  // The component reads the order from the page config the engine sets, and
+  // hides itself for guests, once the offer window ends, or when the merchant
+  // has not enabled post-purchase offers in Salla.
+  hookRegistry.register('thank-you:items.end', () => <salla-post-purchase />, 50);
 }

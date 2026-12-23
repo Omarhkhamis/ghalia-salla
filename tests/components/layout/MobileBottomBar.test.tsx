@@ -63,6 +63,7 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
         'blocks.header.cart': 'Cart',
         'blocks.header.search': 'Search',
         'blocks.header.main_menu': 'Menu',
+        'gh.tab.categories': 'Categories',
       };
       return en[key] ?? fallback;
     },
@@ -91,7 +92,7 @@ describe('MobileBottomBar', () => {
 
     expect(screen.getByText('Home')).toBeTruthy();
     expect(screen.getByText('Search')).toBeTruthy();
-    expect(screen.getByText('Menu')).toBeTruthy();
+    expect(screen.getByText('Categories')).toBeTruthy();
     expect(screen.getByText('Cart')).toBeTruthy();
     expect(screen.getByText('My Account')).toBeTruthy();
   });
