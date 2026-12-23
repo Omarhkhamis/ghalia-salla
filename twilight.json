@@ -2,9 +2,9 @@
     "type": "react",
     "name": {
         "ar": "غاليا",
-        "en": "Ghalia"
+        "en": "Ghalya"
     },
-    "repository": "https://github.com/Omarhkhamis/ghalia-salla",
+    "repository": "https://github.com/Omarhkhamis/ghalya",
     "author_email": "omar.h@briefdev.com",
     "features": [
         "mega-menu",
